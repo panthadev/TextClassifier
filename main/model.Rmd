@@ -1,0 +1,15 @@
+---
+title: "model"
+output: html_document
+---
+
+```{r}
+library(reticulate)
+```
+
+### Learning Machine Learning: STEP 1
+Train a text classifier for sentiment analysis
+```{python}
+print("hello world")
+
+```
