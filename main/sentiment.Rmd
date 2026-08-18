@@ -1,0 +1,209 @@
+---
+title: "sentiment"
+output: html_document
+---
+
+```{r}
+library(reticulate)
+```
+
+
+### Learning Machine Learning:
+Multinomial Naive Bayes Classification (no numpy, not optimized for sentiment analysis)
+```{python}
+import math
+
+# train the model
+
+# text data labeled 0,1 depending on negative(0) or positive(1) sentiment
+reviews = [
+    ("I absolutely loved this movie, the acting was superb", 1),
+    ("What a wonderful experience, I would watch it again", 1),
+    ("This was the best film I have seen all year", 1),
+    ("The story was touching and beautifully told", 1),
+    ("An amazing performance from the entire cast", 1),
+    ("I really enjoyed the pacing and the humor", 1),
+    ("Brilliant direction and a gripping plot", 1),
+    ("A heartwarming and delightful film", 1),
+    ("The visuals were stunning and the music was great", 1),
+    ("I was pleasantly surprised by how good this was", 1),
+    ("This movie was terrible and a complete waste of time", 0),
+    ("I hated every minute of this boring film", 0),
+    ("The plot made no sense and the acting was awful", 0),
+    ("Worst movie I have seen in years", 0),
+    ("It was dull, predictable, and far too long", 0),
+    ("I was disappointed by the poor writing", 0),
+    ("The characters were flat and unconvincing", 0),
+    ("This film is a mess from start to finish", 0),
+    ("I regret spending money on this awful movie", 0),
+    ("A boring, forgettable, and poorly made film", 0),
+]
+
+
+class NaiveBayesModel_unoptimized:
+  
+  def __init__(self, training_data, test_data):
+    
+    self.training_data = training_data
+    self.test_data = test_data
+    
+    # binomial naive bayes (0 = negative sentiment, 1 = positive sentiment)
+    self.classes = [0, 1]
+    
+    self.smoothing = 1
+   
+    
+    self.vocab_with_dupe = []
+    self.bag_of_words = []
+    
+    self.word_list_neg = []
+    self.word_list_pos = []
+    
+    self.prior_probs = {"negative": None, "positive": None}
+    self.feature_probs_neg = {}
+    self.feature_probs_pos = {}
+  
+  
+  def train(self):
+    
+    # get and store prior probabilities for the classes 
+    count_neg = 0
+    count_pos = 0
+    
+    for d in self.training_data:
+      if d[1] == 0:
+        count_neg += 1
+        
+      elif d[1] == 1:
+        count_pos += 1
+    
+    prior_neg = math.log(count_neg / len(self.training_data))
+    prior_pos = math.log(count_pos / len(self.training_data))
+    
+    self.prior_probs["negative"] = prior_neg
+    self.prior_probs["positive"] = prior_pos
+    #print(self.prior_probs)
+    
+    
+    # add all words in training data to bag of words, add neg/pos words into self.word_list_neg/pos
+    for d in self.training_data:
+      
+      # bag of words + make training data all lowercase
+      str_no_punc = d[0].replace(",", "")
+      str_list = str_no_punc.lower().split()
+      
+      self.vocab_with_dupe += str_list
+      #print(self.vocab_with_dupe)
+      
+      
+      if d[1] == 0:
+        self.word_list_neg += str_list
+        
+      elif d[1] == 1:
+        self.word_list_pos += str_list
+
+    
+    
+    # remove duplicates from bag of words
+    for f in  self.vocab_with_dupe:
+      
+      
+      if f not in self.bag_of_words:
+        self.bag_of_words.append(f)
+    print(self.bag_of_words)
+  
+  
+  
+    # get feature probs
+    for f in self.bag_of_words:
+      
+      frequency_neg = 0
+      frequency_pos = 0
+      
+      for w in self.word_list_neg:
+        if f == w:
+          frequency_neg += 1
+      
+      for w in self.word_list_pos:
+        if f == w:
+          frequency_pos += 1
+    
+      
+      self.feature_probs_neg[f] = math.log((frequency_neg + self.smoothing) / (len(self.word_list_neg) + len(self.bag_of_words)))
+      self.feature_probs_pos[f] = math.log((frequency_pos + self.smoothing) / (len(self.word_list_pos) + len(self.bag_of_words)))
+      
+      
+    print(self.feature_probs_neg)
+    print(self.feature_probs_pos)
+    
+    
+    
+  
+  
+  def test(self):
+    
+    # turn test sentence into bag of words
+    bag_of_words_test = self.test_data.lower().split()
+    
+    # get prior * feature probs for each word in the test sentence (sin words that don't show up in the training data)
+    prob_neg = 1
+    prob_pos = 1
+      
+    for f in bag_of_words_test:
+      if f not in self.bag_of_words:
+        bag_of_words_test.remove(f)
+        print(f)
+        print(bag_of_words_test)
+      else:
+        prob_neg = prob_neg * self.feature_probs_neg[f]
+        prob_pos = prob_pos * self.feature_probs_pos[f]
+    
+    
+    
+    prob_neg = prob_neg * self.prior_probs["negative"]
+    prob_pos = prob_pos * self.prior_probs["positive"]
+    
+    # calculate 
+    if prob_neg > prob_pos:
+      return("the review is negative")
+    elif prob_neg < prob_pos:
+      return("the review is positive")
+    else:
+      return("idk")
+  
+  
+```
+
+
+```{python}
+test = "I liked this predictable but heartwarming film"
+model1 = NaiveBayesModel_unoptimized(reviews, test)
+print(model1.training_data)
+model1.train()
+model1.test()
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+Train a text classifier for sentiment analysis. 
+```{python}
+print("hello world")
+# step 1: Implement Naive Bayes for binary sentiment classification
+
+# step 2: Implement logistic regression + gradient descent from scratch, same dataset
+
+```
+
+
+
+
